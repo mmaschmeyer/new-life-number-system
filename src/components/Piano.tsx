@@ -65,7 +65,7 @@ export function Piano({ chord, fit = false }: { chord: Chord; fit?: boolean }) {
   );
 
   return (
-    <div className={fit ? 'relative h-full min-h-28' : undefined}>
+    <div className={fit ? 'relative h-full min-h-[5rem]' : undefined}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         preserveAspectRatio="xMidYMid meet"

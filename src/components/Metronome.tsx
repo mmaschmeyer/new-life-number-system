@@ -114,7 +114,10 @@ export function Metronome({ className }: { className?: string }) {
           data-testid="metro-toggle"
           aria-pressed={metro.playing}
           aria-label={metro.playing ? 'Stop metronome' : 'Start metronome'}
-          onClick={metro.toggle}
+          onClick={() => {
+            // Same turn as the tap: unlock iOS audio and schedule beat 1 now.
+            metro.toggle();
+          }}
           className={cx(
             'flex h-10 shrink-0 items-center justify-center rounded-full px-4 text-sm font-semibold',
             metro.playing ? 'bg-white/10 text-ivory' : 'bg-amber text-[#24180a]',

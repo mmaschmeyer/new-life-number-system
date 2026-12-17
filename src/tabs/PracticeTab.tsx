@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { cx } from '../lib/cx';
 import { panel } from '../lib/ui';
 import { useDesktop } from '../hooks/useDesktop';
@@ -19,142 +20,36 @@ export function PracticeTab() {
   const desktop = useDesktop();
   const store = useStore();
   const {
-    keyId,
     instrument,
     degree,
     setDegree,
     hideNames,
     setHideNames,
-    offset,
     compare,
-    setCompare,
-    stepOffset,
-    selectTarget,
-    resetTranspose,
     soundingKey,
+    offset,
     progressionId,
     progressionIndex,
     advanceProgression,
     clearProgression,
   } = store;
   const soundingChords = Array.from({ length: 7 }, (_, index) => getChord(soundingKey, index));
-  const target = transposeKey(keyId, offset);
   const progression = PROGRESSIONS.find((item) => item.id === progressionId) ?? null;
   const badge = compare && offset !== 0 ? signedOffsetLabel(offset) : undefined;
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 md:grid md:grid-cols-[minmax(0,440px)_minmax(0,1fr)] md:grid-rows-[auto_auto_minmax(0,1fr)] md:gap-6 md:overflow-y-auto md:px-8 md:py-8">
-      <div
-        data-testid="practice-scroll"
-        className="min-h-0 flex-1 overflow-y-auto md:contents"
-      >
-        <div className="flex min-h-full flex-col gap-5 md:contents">
-        <section className={cx(panel, 'shrink-0 p-4 md:col-start-1 md:row-start-1')}>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              data-testid="step-down"
-              aria-label="Down a semitone"
-              onClick={() => stepOffset(-1)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-black/30 font-display text-2xl leading-none"
-            >
-              −
-            </button>
-            <div className="min-w-0 flex-1 text-center">
-              <p data-testid="transpose-readout" className="font-display text-[20px] leading-tight tracking-tight">
-                {transposeReadout(keyId, offset)}
-              </p>
-              <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-dim">
-                Hearing {soundingKey}
-              </p>
-            </div>
-            <button
-              type="button"
-              data-testid="step-up"
-              aria-label="Up a semitone"
-              onClick={() => stepOffset(1)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-black/30 font-display text-2xl leading-none"
-            >
-              +
-            </button>
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-1 rounded-full bg-black/30 p-1" role="group" aria-label="Hearing">
-            <button
-              type="button"
-              data-testid="hearing-base"
-              aria-pressed={!compare}
-              onClick={() => setCompare(false)}
-              className={cx(
-                'min-h-9 rounded-full text-sm font-medium',
-                !compare ? 'bg-amber text-[#24180a]' : 'text-mist',
-              )}
-            >
-              Base · {keyId}
-            </button>
-            <button
-              type="button"
-              data-testid="hearing-transposed"
-              aria-pressed={compare}
-              disabled={offset === 0}
-              onClick={() => setCompare(true)}
-              className={cx(
-                'min-h-9 rounded-full text-sm font-medium disabled:opacity-40',
-                compare ? 'bg-amber text-[#24180a]' : 'text-mist',
-              )}
-            >
-              Transposed · {target}
-            </button>
-          </div>
-          <div className="mt-2.5 grid grid-cols-6 gap-1">
-            {KEYS.map((key) => {
-              const hearing = key === soundingKey;
-              const marked = key === target && offset !== 0 && !hearing;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  data-testid={`target-${key}`}
-                  onClick={() => selectTarget(key)}
-                  className={cx(
-                    'h-8 rounded-full font-display text-[13px]',
-                    hearing
-                      ? 'bg-amber text-[#24180a]'
-                      : marked
-                        ? 'border border-amber text-amber'
-                        : 'bg-black/25 text-mist',
-                  )}
-                >
-                  {key}
-                </button>
-              );
-            })}
-          </div>
-          {offset !== 0 ? (
-            <button type="button" onClick={resetTranspose} className="mt-2 text-xs font-medium text-mist underline-offset-2 hover:underline">
-              Reset to {keyId}
-            </button>
-          ) : null}
-        </section>
+    <div
+      data-testid="practice-scroll"
+      className="flex h-full min-h-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:grid md:grid-cols-[minmax(0,440px)_minmax(0,1fr)] md:items-start md:gap-6 md:px-8 md:py-8"
+    >
+      <div className="contents md:flex md:flex-col md:gap-5">
+      <KeyTransposeBar className="order-1 md:order-none" />
 
-        <div className="flex-1 md:col-start-2 md:row-span-3 md:row-start-1 md:min-h-0">
-          <StageCard
-            chord={soundingChords[degree]}
-            instrument={instrument}
-            badge={badge}
-            testId="stage"
-            dense={!desktop}
-            className="h-full md:h-auto"
-          />
-        </div>
-        </div>
-        <div className="mt-5 pb-[var(--practice-scroll-pad)] md:contents md:mt-0 md:pb-0">
-        <Metronome className="md:col-start-1 md:row-start-2" />
-        </div>
-      </div>
+      <Metronome className="order-3 md:order-none" />
 
       <section
         data-testid="numbers-dock"
-        className={cx(panel, 'shrink-0 p-4 md:col-start-1 md:row-start-3')}
+        className={cx(panel, 'order-4 shrink-0 p-4 md:order-none')}
       >
           {progression ? (
             <div className="mb-2 flex items-center gap-1.5">
@@ -230,7 +125,128 @@ export function PracticeTab() {
             ))}
           </div>
         </section>
+      </div>
+
+      <div className="order-2 flex min-h-[11.5rem] min-w-0 flex-1 flex-col md:order-none md:min-h-[18rem]">
+        <StageCard
+          chord={soundingChords[degree]}
+          instrument={instrument}
+          badge={badge}
+          testId="stage"
+          dense={!desktop}
+          className="min-h-[11.5rem] flex-1 md:h-auto md:min-h-0 md:flex-none"
+        />
+      </div>
     </div>
+  );
+}
+
+function KeyTransposeBar({ className }: { className?: string }) {
+  const [open, setOpen] = useState(false);
+  const { keyId, offset, compare, setCompare, stepOffset, selectTarget, resetTranspose, soundingKey } = useStore();
+  const target = transposeKey(keyId, offset);
+
+  return (
+    <section data-testid="key-bar" className={cx(panel, 'shrink-0 p-3', className)}>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          data-testid="step-down"
+          aria-label="Down a semitone"
+          onClick={() => stepOffset(-1)}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-black/30 font-display text-2xl leading-none"
+        >
+          −
+        </button>
+        <button
+          type="button"
+          data-testid="key-expand"
+          aria-expanded={open}
+          aria-controls="key-picker"
+          onClick={() => setOpen((value) => !value)}
+          className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-2xl px-2 text-center"
+        >
+          <span data-testid="transpose-readout" className="font-display text-[18px] leading-tight tracking-tight">
+            {transposeReadout(keyId, offset)}
+          </span>
+          <span aria-hidden="true" className="shrink-0 text-[11px] text-dim">
+            {open ? '▴' : '▾'}
+          </span>
+        </button>
+        <button
+          type="button"
+          data-testid="step-up"
+          aria-label="Up a semitone"
+          onClick={() => stepOffset(1)}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-black/30 font-display text-2xl leading-none"
+        >
+          +
+        </button>
+      </div>
+      {open ? (
+        <div id="key-picker">
+          <p className="mt-2 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-dim">
+            Hearing {soundingKey}
+          </p>
+          <div className="mt-2 grid grid-cols-2 gap-1 rounded-full bg-black/30 p-1" role="group" aria-label="Hearing">
+            <button
+              type="button"
+              data-testid="hearing-base"
+              aria-pressed={!compare}
+              onClick={() => setCompare(false)}
+              className={cx(
+                'min-h-9 rounded-full text-sm font-medium',
+                !compare ? 'bg-amber text-[#24180a]' : 'text-mist',
+              )}
+            >
+              Base · {keyId}
+            </button>
+            <button
+              type="button"
+              data-testid="hearing-transposed"
+              aria-pressed={compare}
+              disabled={offset === 0}
+              onClick={() => setCompare(true)}
+              className={cx(
+                'min-h-9 rounded-full text-sm font-medium disabled:opacity-40',
+                compare ? 'bg-amber text-[#24180a]' : 'text-mist',
+              )}
+            >
+              Transposed · {target}
+            </button>
+          </div>
+          <div className="mt-2.5 grid grid-cols-6 gap-1">
+            {KEYS.map((key) => {
+              const hearing = key === soundingKey;
+              const marked = key === target && offset !== 0 && !hearing;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  data-testid={`target-${key}`}
+                  onClick={() => selectTarget(key)}
+                  className={cx(
+                    'h-8 rounded-full font-display text-[13px]',
+                    hearing ? 'bg-amber text-[#24180a]' : marked ? 'border border-amber text-amber' : 'bg-black/25 text-mist',
+                  )}
+                >
+                  {key}
+                </button>
+              );
+            })}
+          </div>
+          {offset !== 0 ? (
+            <button
+              type="button"
+              onClick={resetTranspose}
+              className="mt-2 text-xs font-medium text-mist underline-offset-2 hover:underline"
+            >
+              Reset to {keyId}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </section>
   );
 }
 
