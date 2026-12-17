@@ -13,7 +13,7 @@ export function LearnTab() {
   const selected = chords[degree];
 
   return (
-    <div className="px-4 pb-8 pt-3 md:grid md:grid-cols-[minmax(0,380px)_minmax(0,1fr)] md:items-start md:gap-5 md:px-5">
+    <div className="px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-3 md:grid md:grid-cols-[minmax(0,380px)_minmax(0,1fr)] md:items-start md:gap-5 md:px-5">
       <div className="space-y-2">
         {chords.map((chord, index) => {
           const active = degree === index;

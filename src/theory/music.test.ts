@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { BASS_STRINGS, bassLayout } from './bass';
-import { GROOVES } from './drums';
 import { GUITAR_STRING_PC, fretsAttribute, guitarShape } from './guitar';
 import {
   KEYS,
@@ -192,17 +191,5 @@ describe('capo tips', () => {
     expect(capoTip('Gb', 0)).toMatchObject({ capo: 2, shapeKey: 'E' });
     expect(capoTip('Bb', 0)).toMatchObject({ capo: 1, shapeKey: 'A' });
     expect(capoTip('B', 2)).toMatchObject({ capo: 2, shapeKey: 'A' });
-  });
-});
-
-describe('drums', () => {
-  it('gives every number its own 16-step worship role', () => {
-    expect(GROOVES).toHaveLength(7);
-    const signatures = GROOVES.map((groove) => groove.kick.join('') + groove.snare.join('') + groove.hat.join('') + groove.ride.join(''));
-    expect(new Set(signatures).size).toBe(7);
-    expect(GROOVES[4].energy).toBeGreaterThan(GROOVES[3].energy);
-    expect(GROOVES[3].energy).toBeGreaterThan(GROOVES[0].energy);
-    expect(GROOVES[0].energy).toBeGreaterThan(GROOVES[5].energy);
-    expect(GROOVES[5].feel.toLowerCase()).toContain('cross-stick');
   });
 });

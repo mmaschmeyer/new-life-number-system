@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { Header } from './components/Header';
-import { TabBar } from './components/TabBar';
 import { cx } from './lib/cx';
 import { useStore } from './state/store';
 import { HomeTab } from './tabs/HomeTab';
@@ -16,25 +15,23 @@ export default function App() {
   }, [tab]);
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden text-ivory">
+    <div className="flex h-dvh w-full flex-col overflow-hidden text-ivory">
       <Header />
       <main
         ref={mainRef}
         id={`panel-${tab}`}
-        role="tabpanel"
-        aria-labelledby={`tab-${tab}`}
         className={cx(
           'mx-auto flex w-full max-w-5xl min-h-0 flex-1 flex-col',
           tab === 'practice' ? 'overflow-hidden' : 'overflow-y-auto',
         )}
       >
+        {/* A Notes page mounts here when TABS gains `{ id: 'notes', label: 'Notes' }`. */}
         <div key={tab} className={cx('animate-rise', tab === 'practice' && 'flex min-h-0 flex-1 flex-col')}>
           {tab === 'home' ? <HomeTab /> : null}
           {tab === 'learn' ? <LearnTab /> : null}
           {tab === 'practice' ? <PracticeTab /> : null}
         </div>
       </main>
-      <TabBar />
     </div>
   );
 }

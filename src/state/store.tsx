@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { KEYS, PROGRESSIONS, keyPc, transposeKey, type KeyId } from '../theory/music';
-import type { Instrument, TabId } from '../types';
+import { resolveInstrument, type Instrument, type TabId } from '../types';
 
 const STORAGE_KEY = 'nlc.number-system.v1';
 
@@ -28,10 +28,6 @@ const DEFAULTS: Persisted = {
   progressionIndex: null,
 };
 
-function isInstrument(value: unknown): value is Instrument {
-  return value === 'guitar' || value === 'bass' || value === 'keys' || value === 'drums';
-}
-
 function isKey(value: unknown): value is KeyId {
   return typeof value === 'string' && (KEYS as readonly string[]).includes(value);
 }
@@ -50,7 +46,7 @@ function load(): Persisted {
         ? parsed.progressionId
         : null;
     return {
-      instrument: isInstrument(parsed.instrument) ? parsed.instrument : DEFAULTS.instrument,
+      instrument: resolveInstrument(parsed.instrument),
       keyId: isKey(parsed.keyId) ? parsed.keyId : DEFAULTS.keyId,
       degree: typeof parsed.degree === 'number' && parsed.degree >= 0 && parsed.degree <= 6 ? parsed.degree : 0,
       tab: isTab(parsed.tab) ? parsed.tab : DEFAULTS.tab,
