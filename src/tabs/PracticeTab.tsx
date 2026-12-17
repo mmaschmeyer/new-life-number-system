@@ -11,6 +11,7 @@ import {
   transposeKey,
   transposeReadout,
 } from '../theory/music';
+import { Metronome } from '../components/Metronome';
 import { NumberGlyph } from '../components/NumberGlyph';
 import { StageCard } from '../components/InstrumentStage';
 
@@ -42,8 +43,8 @@ export function PracticeTab() {
   const badge = compare && offset !== 0 ? signedOffsetLabel(offset) : undefined;
 
   return (
-    <div className="flex h-full min-h-0 flex-col md:grid md:grid-cols-[minmax(0,420px)_minmax(0,1fr)] md:grid-rows-[auto_minmax(0,1fr)] md:gap-x-6 md:gap-y-3 md:overflow-y-auto md:px-5 md:py-4">
-        <section className={cx(panel, 'mx-4 mt-3 shrink-0 p-3 md:mx-0 md:mt-0')}>
+    <div className="flex h-full min-h-0 flex-col md:grid md:grid-cols-[minmax(0,420px)_minmax(0,1fr)] md:grid-rows-[auto_auto_minmax(0,1fr)] md:gap-x-6 md:gap-y-3 md:overflow-y-auto md:px-5 md:py-4">
+        <section className={cx(panel, 'mx-4 mt-3 shrink-0 p-3 md:col-start-1 md:row-start-1 md:mx-0 md:mt-0')}>
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -130,11 +131,13 @@ export function PracticeTab() {
           ) : null}
         </section>
 
-        <div className="min-h-0 flex-1 px-4 py-2 md:col-start-2 md:row-span-2 md:row-start-1 md:px-0 md:py-0">
+        <div className="min-h-0 flex-1 px-4 py-2 md:col-start-2 md:row-span-3 md:row-start-1 md:px-0 md:py-0">
           <StageCard chord={soundingChords[degree]} instrument={instrument} badge={badge} testId="stage" dense={!desktop} />
         </div>
 
-        <section className="shrink-0 border-t border-white/10 bg-ink px-3 py-2 md:col-start-1 md:row-start-2 md:rounded-[22px] md:border md:bg-transparent md:px-0 md:py-0">
+        <Metronome className="md:col-start-1 md:row-start-2" />
+
+        <section className="shrink-0 border-t border-white/10 bg-ink px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:col-start-1 md:row-start-3 md:rounded-[22px] md:border md:bg-transparent md:px-0 md:pb-0 md:pt-0">
           {progression ? (
             <div className="mb-2 flex items-center gap-1.5">
               <button

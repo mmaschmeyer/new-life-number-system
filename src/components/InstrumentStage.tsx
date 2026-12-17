@@ -3,7 +3,6 @@ import { panel } from '../lib/ui';
 import { capoTip, toneSlots, type Chord } from '../theory/music';
 import type { Instrument } from '../types';
 import { BassBoard } from './BassBoard';
-import { DrumGrid } from './DrumGrid';
 import { GuitarBoard } from './GuitarBoard';
 import { NumberGlyph } from './NumberGlyph';
 import { Piano } from './Piano';
@@ -26,7 +25,6 @@ export function InstrumentVisual({
         {instrument === 'guitar' ? <GuitarBoard chord={chord} fit={fit} /> : null}
         {instrument === 'bass' ? <BassBoard chord={chord} /> : null}
         {instrument === 'keys' ? <Piano chord={chord} /> : null}
-        {instrument === 'drums' ? <DrumGrid chord={chord} /> : null}
         </div>
       </div>
       {capo ? (

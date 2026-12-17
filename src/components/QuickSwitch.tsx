@@ -6,11 +6,15 @@ import { InstrumentPicker } from './InstrumentPicker';
 import { KeyGrid } from './KeyGrid';
 import { InstrumentIcon } from './icons';
 
-export function QuickSwitch() {
+export function QuickSwitch({ suspended = false, onOpen }: { suspended?: boolean; onOpen?: () => void }) {
   const { instrument, keyId } = useStore();
   const [open, setOpen] = useState<'instrument' | 'key' | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const label = INSTRUMENTS.find((item) => item.id === instrument)?.label ?? 'Guitar';
+
+  useEffect(() => {
+    if (suspended) setOpen(null);
+  }, [suspended]);
 
   useEffect(() => {
     if (!open) return;
@@ -35,7 +39,10 @@ export function QuickSwitch() {
           type="button"
           data-testid="quick-instrument"
           aria-expanded={open === 'instrument'}
-          onClick={() => setOpen((current) => (current === 'instrument' ? null : 'instrument'))}
+          onClick={() => {
+            onOpen?.();
+            setOpen((current) => (current === 'instrument' ? null : 'instrument'));
+          }}
           className="flex min-h-11 flex-1 items-center gap-2 rounded-full border border-white/10 bg-panel px-3 text-left md:max-w-52 md:flex-none"
         >
           <InstrumentIcon id={instrument} className="h-4 w-4 text-amber" />
@@ -45,7 +52,10 @@ export function QuickSwitch() {
           type="button"
           data-testid="quick-key"
           aria-expanded={open === 'key'}
-          onClick={() => setOpen((current) => (current === 'key' ? null : 'key'))}
+          onClick={() => {
+            onOpen?.();
+            setOpen((current) => (current === 'key' ? null : 'key'));
+          }}
           className="flex min-h-11 items-center gap-2 rounded-full border border-white/10 bg-panel px-3.5"
         >
           <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-dim">Key</span>

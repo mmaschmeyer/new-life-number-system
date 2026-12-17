@@ -67,30 +67,31 @@ export function KeysIcon({ className }: { className?: string }) {
   );
 }
 
-export function DrumsIcon({ className }: { className?: string }) {
-  return (
-    <Glyph className={className}>
-      <ellipse cx="8.2" cy="8.4" rx="3.3" ry="1.15" />
-      <ellipse cx="8.2" cy="10.2" rx="3.3" ry="1.15" />
-      <path d="M8.2 6.6v2" />
-      <ellipse cx="20.4" cy="14.2" rx="4.6" ry="2.3" />
-      <path d="M15.8 14.2h9.2" />
-      <ellipse cx="15.2" cy="23.2" rx="7.2" ry="4.4" />
-      <ellipse cx="15.2" cy="22.2" rx="4.2" ry="1.7" />
-    </Glyph>
-  );
-}
-
 const ICONS = {
   guitar: GuitarIcon,
   bass: BassIcon,
   keys: KeysIcon,
-  drums: DrumsIcon,
 } as const;
 
 export function InstrumentIcon({ id, className }: { id: Instrument; className?: string }) {
   const Icon = ICONS[id];
   return <Icon className={className} />;
+}
+
+export function MenuIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
+  );
+}
+
+export function CloseIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <path d="M6 6 18 18M18 6 6 18" />
+    </svg>
+  );
 }
 
 export function HomeTabIcon() {
