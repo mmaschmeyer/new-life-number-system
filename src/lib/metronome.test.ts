@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { INSTRUMENTS, resolveInstrument } from '../types';
 import {
+  FIRST_BEAT_DELAY_S,
+  MASTER_GAIN,
   advanceClick,
+  catchUpClock,
   clickVoice,
   clampBpm,
   recordTap,
   secondsPerClick,
+  startClock,
   tapTempoBpm,
   type ClickState,
 } from './metronome';
@@ -64,22 +68,46 @@ describe('metronome timing', () => {
     expect(state.nextTime).toBeCloseTo(7 / 3);
   });
 
-  it('uses a short dry click, with a brighter louder accent on beat 1', () => {
+  it('uses a punchy woodblock accent and a softer lower tap', () => {
     const accent = clickVoice(true);
     const tap = clickVoice(false);
-    for (const voice of [accent, tap]) {
-      expect(voice.noiseSeconds).toBeGreaterThanOrEqual(0.01);
-      expect(voice.noiseSeconds).toBeLessThanOrEqual(0.018);
-      expect(voice.clickSeconds).toBeGreaterThanOrEqual(0.02);
-      expect(voice.clickSeconds).toBeLessThanOrEqual(0.035);
-      expect(voice.noiseGain).toBeGreaterThan(0);
-      expect(voice.clickGain).toBeGreaterThan(0);
-    }
-    expect(accent.noiseHz).toBeGreaterThan(tap.noiseHz);
-    expect(accent.clickHz).toBeGreaterThan(tap.clickHz);
+
+    expect(accent.startHz).toBe(1600);
+    expect(accent.endHz).toBe(850);
+    expect(accent.toneSeconds).toBeCloseTo(0.035);
+    expect(accent.toneGain).toBeCloseTo(0.85);
+    expect(accent.noiseSeconds).toBeCloseTo(0.015);
+    expect(accent.noiseGain).toBeCloseTo(0.55);
+
+    expect(tap.startHz).toBe(1100);
+    expect(tap.endHz).toBe(600);
+    expect(tap.toneSeconds).toBeCloseTo(0.03);
+    expect(tap.toneGain).toBeCloseTo(0.55);
+    expect(tap.noiseSeconds).toBeCloseTo(0.012);
+    expect(tap.noiseGain).toBeCloseTo(0.35);
+
+    expect(accent.startHz).toBeGreaterThan(tap.startHz);
+    expect(accent.endHz).toBeGreaterThan(tap.endHz);
+    expect(accent.toneGain).toBeGreaterThan(tap.toneGain);
     expect(accent.noiseGain).toBeGreaterThan(tap.noiseGain);
-    expect(accent.clickGain).toBeGreaterThan(tap.clickGain);
-    expect(accent.clickSeconds).toBeGreaterThan(tap.clickSeconds);
+    expect(accent.noiseHz).toBeGreaterThan(tap.noiseHz);
+    expect(accent.startHz).toBeGreaterThan(accent.endHz);
+    expect(tap.startHz).toBeGreaterThan(tap.endHz);
+    expect(MASTER_GAIN).toBeCloseTo(0.9);
+  });
+
+  it('arms beat 1 immediately and does not skip a late click', () => {
+    const clock = startClock(5, '4/4', 72);
+    const first = advanceClick(clock);
+    expect(first.beat).toBe(0);
+    expect(first.accent).toBe(true);
+    expect(first.time).toBeCloseTo(5 + FIRST_BEAT_DELAY_S);
+    expect(first.time - 5).toBeLessThan(secondsPerClick(72, '4/4'));
+
+    const late = catchUpClock({ nextTime: 1, beat: 0, signature: '4/4', bpm: 72 }, 2);
+    expect(late.beat).toBe(0);
+    expect(late.nextTime).toBeCloseTo(2 + FIRST_BEAT_DELAY_S);
+    expect(catchUpClock(clock, 5)).toBe(clock);
   });
 
   it('turns taps into a clamped tempo and ignores bounce', () => {

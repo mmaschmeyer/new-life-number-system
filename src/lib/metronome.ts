@@ -65,45 +65,67 @@ export function recordTap(previous: readonly number[], now: number, resetAfterMs
   return [...previous, now].slice(-5);
 }
 
+/** Beat 1 is scheduled this soon after Play, inside the same tap. */
+export const FIRST_BEAT_DELAY_S = 0.01;
+
+/** Output level. Loud on phone speakers, with a little headroom so taps do not clip. */
+export const MASTER_GAIN = 0.9;
+
 /**
- * Dry click voice. A short noise transient plus a fast-decaying impulse.
- * Beat 1 is a brighter, louder accent. Other beats are a softer, lower tap.
- * Nothing here is a sustained pitch, so the click does not fight the song key.
+ * Woodblock / rim-tap voice.
+ * Beat 1 is a high, punchy hit. Other beats are a slightly lower, softer tap.
+ * The tone is a fast pitch drop, not a held beep, plus a short noise attack.
  */
 export type ClickVoice = {
+  startHz: number;
+  endHz: number;
+  toneSeconds: number;
+  toneGain: number;
   noiseSeconds: number;
   noiseHz: number;
-  noiseQ: number;
   noiseGain: number;
-  clickSeconds: number;
-  clickHz: number;
-  clickQ: number;
-  clickGain: number;
 };
 
 export function clickVoice(accent: boolean): ClickVoice {
   if (accent) {
     return {
-      noiseSeconds: 0.016,
-      noiseHz: 4800,
-      noiseQ: 0.7,
-      noiseGain: 0.36,
-      clickSeconds: 0.032,
-      clickHz: 2650,
-      clickQ: 3.2,
-      clickGain: 0.78,
+      startHz: 1600,
+      endHz: 850,
+      toneSeconds: 0.035,
+      toneGain: 0.85,
+      noiseSeconds: 0.015,
+      noiseHz: 3200,
+      noiseGain: 0.55,
     };
   }
   return {
+    startHz: 1100,
+    endHz: 600,
+    toneSeconds: 0.03,
+    toneGain: 0.55,
     noiseSeconds: 0.012,
-    noiseHz: 1900,
-    noiseQ: 0.85,
-    noiseGain: 0.2,
-    clickSeconds: 0.024,
-    clickHz: 980,
-    clickQ: 2.2,
-    clickGain: 0.42,
+    noiseHz: 1800,
+    noiseGain: 0.35,
   };
+}
+
+/** Clock for the instant Play is pressed: beat 1 sounds immediately, not a beat later. */
+export function startClock(now: number, signature: TimeSignatureId, bpm: number): ClickState {
+  return {
+    nextTime: now + FIRST_BEAT_DELAY_S,
+    beat: 0,
+    signature,
+    bpm,
+  };
+}
+
+/**
+ * If the audio clock jumped (resume on a phone) and the pending click is already
+ * late, play that same beat a hair from now instead of dropping it.
+ */
+export function catchUpClock(state: ClickState, now: number): ClickState {
+  if (state.nextTime >= now + 0.005) return state;
+  return { ...state, nextTime: now + FIRST_BEAT_DELAY_S };
 }
 
 export function tapTempoBpm(timestamps: readonly number[]): number | null {

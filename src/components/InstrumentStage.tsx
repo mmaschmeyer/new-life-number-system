@@ -20,7 +20,7 @@ export function InstrumentVisual({
 
   return (
     <div className={fit ? 'flex h-full flex-col' : undefined}>
-      <div className={fit ? 'relative min-h-28 flex-1 overflow-hidden' : undefined}>
+      <div className={fit ? 'relative min-h-[5rem] flex-1 overflow-hidden' : undefined}>
         {instrument === 'guitar' ? <GuitarBoard chord={chord} fit={fit} /> : null}
         {instrument === 'bass' ? <BassBoard chord={chord} fit={fit} /> : null}
         {instrument === 'keys' ? <Piano chord={chord} fit={fit} /> : null}
@@ -105,7 +105,7 @@ export function StageCard({
       )}
       <div
         key={`${instrument}-${chord.keyId}-${chord.degree}`}
-        className={cx('animate-swap', dense ? 'mt-3 flex-1' : 'mt-4')}
+        className={cx('animate-swap min-h-0', dense ? 'mt-2 flex-1' : 'mt-4')}
       >
         <InstrumentVisual chord={chord} instrument={instrument} fit={dense} />
       </div>

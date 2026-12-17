@@ -26,7 +26,7 @@ export function GuitarBoard({ chord, fit = false }: { chord: Chord; fit?: boolea
 
   return (
     <div className={fit ? 'flex h-full min-h-0 flex-col' : 'mx-auto w-full max-w-[230px]'}>
-      <div className={fit ? 'relative min-h-28 flex-1 overflow-hidden' : undefined}>
+      <div className={fit ? 'relative min-h-[5rem] flex-1 overflow-hidden' : undefined}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         preserveAspectRatio="xMidYMid meet"

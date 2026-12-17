@@ -16,11 +16,6 @@
 
 :root {
   color-scheme: dark;
-  /* Clearance under the metronome. The numbers dock sits below the scroller,
-     and this padding is taller than that dock plus a margin, so the metronome
-     and the chord card can scroll fully clear of it. */
-  --numbers-dock: 13.5rem;
-  --practice-scroll-pad: calc(var(--numbers-dock) + 4.5rem);
 }
 
 
