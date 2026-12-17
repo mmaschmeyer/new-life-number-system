@@ -13,7 +13,7 @@ export function InstrumentPicker({
   const { instrument, setInstrument } = useStore();
 
   return (
-    <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Instrument">
+    <div className="grid grid-cols-3 gap-3" role="radiogroup" aria-label="Instrument">
       {INSTRUMENTS.map((item) => {
         const active = instrument === item.id;
         return (

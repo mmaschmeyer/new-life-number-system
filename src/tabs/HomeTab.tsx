@@ -1,5 +1,5 @@
 import { cx } from '../lib/cx';
-import { panel, sectionLabel } from '../lib/ui';
+import { pagePad, panel, sectionLabel } from '../lib/ui';
 import { useStore } from '../state/store';
 import { getKeyChords, progressionLabel, PROGRESSIONS } from '../theory/music';
 import { InstrumentPicker } from '../components/InstrumentPicker';
@@ -11,7 +11,7 @@ export function HomeTab() {
   const chords = getKeyChords(keyId);
 
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col gap-6 px-5 pb-[max(2.25rem,env(safe-area-inset-bottom))] pt-5 md:max-w-xl md:gap-7 md:px-8 md:py-8">
+    <div className={cx('mx-auto flex w-full max-w-lg flex-col gap-5 sm:max-w-xl sm:gap-7', pagePad)}>
       <InstrumentPicker />
 
       <section className={panel} aria-label={`${keyId} major number system`} data-testid="home-chart">
@@ -31,7 +31,7 @@ export function HomeTab() {
                   setTab('practice');
                 }}
                 className={cx(
-                  'flex min-h-[58px] w-full items-center gap-3 px-4 text-left transition active:bg-white/5',
+                  'flex min-h-[64px] w-full items-center gap-4 px-5 text-left transition active:bg-white/5',
                   index > 0 && 'border-t border-white/10',
                   active && 'bg-amber/10 shadow-[inset_3px_0_0_var(--color-amber)]',
                 )}
@@ -55,14 +55,14 @@ export function HomeTab() {
 
       <section>
         <h2 className={sectionLabel}>Progressions</h2>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4">
           {PROGRESSIONS.map((progression) => (
             <button
               key={progression.id}
               type="button"
               data-testid={`progression-${progression.id}`}
               onClick={() => loadProgression(progression.id)}
-              className={cx(panel, 'min-w-0 px-4 py-4 text-left transition active:scale-[0.99]')}
+              className={cx(panel, 'min-w-0 p-5 text-left transition active:scale-[0.99]')}
             >
               <span className="block truncate font-display text-[18px] leading-none tracking-tight">
                 {progressionLabel(progression.degrees)}

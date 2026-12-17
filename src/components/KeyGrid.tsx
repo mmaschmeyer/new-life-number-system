@@ -17,7 +17,7 @@ export function KeyGrid({
     <div
       className={cx(
         'grid',
-        compact ? 'grid-cols-6 gap-1.5 p-4' : 'grid-cols-4 gap-1.5',
+        compact ? 'grid-cols-6 gap-2.5 p-5 sm:gap-3' : 'grid-cols-4 gap-3',
         !compact && !dense && 'p-1.5',
       )}
       role="radiogroup"
@@ -39,7 +39,7 @@ export function KeyGrid({
             }}
             className={cx(
               'font-display transition duration-150 active:scale-[0.98]',
-              compact ? 'h-9 rounded-xl px-0 text-[15px]' : 'rounded-2xl',
+              compact ? 'h-10 rounded-xl px-0 text-[15px]' : 'rounded-2xl',
               !compact && (dense ? 'min-h-11 text-lg' : 'min-h-[54px] text-[22px]'),
               active
                 ? 'bg-amber text-[#24180a] shadow-[0_8px_18px_rgba(226,162,58,0.22)]'

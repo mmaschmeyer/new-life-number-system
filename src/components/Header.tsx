@@ -37,7 +37,7 @@ export function Header() {
   return (
     <header ref={rootRef} className="relative z-40 shrink-0 border-b border-white/10 bg-ink pt-[env(safe-area-inset-top)]">
       <div className="mx-auto w-full max-w-5xl">
-        <div className="flex items-start justify-between gap-3 px-5 pb-3 pt-4 md:px-8">
+        <div className="flex items-start justify-between gap-4 px-5 pb-4 pt-4 sm:px-8">
           <div className="min-w-0 flex-1">
             <img
               data-testid="logo"
@@ -63,7 +63,7 @@ export function Header() {
         {tab !== 'home' ? <QuickSwitch suspended={open} onOpen={() => setOpen(false)} /> : null}
       </div>
       {open ? (
-        <div id="nav-panel" className="absolute inset-x-0 top-full z-50 px-5 pt-2 md:px-8">
+        <div id="nav-panel" className="absolute inset-x-0 top-full z-50 px-5 pt-3 sm:px-8">
           <nav
             data-testid="nav-panel"
             aria-label="Sections"

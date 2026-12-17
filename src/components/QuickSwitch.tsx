@@ -33,8 +33,8 @@ export function QuickSwitch({ suspended = false, onOpen }: { suspended?: boolean
   }, [open]);
 
   return (
-    <div ref={ref} className="relative px-5 pb-4 md:flex md:justify-end md:px-8">
-      <div className="flex gap-2 md:w-auto">
+    <div ref={ref} className="relative px-5 pb-4 sm:px-8 md:flex md:justify-end">
+      <div className="flex gap-3 md:w-auto">
         <button
           type="button"
           data-testid="quick-instrument"
