@@ -42,7 +42,7 @@ function spelled(pc: number, chord: Chord): string | null {
   return chord.tones.find((tone) => NOTE_PC[tone] === pc) ?? null;
 }
 
-export function Piano({ chord }: { chord: Chord }) {
+export function Piano({ chord, fit = false }: { chord: Chord; fit?: boolean }) {
   const advice = keyboardAdvice(chord);
   const width = 15 * WHITE_W;
   const height = WHITE_H;
@@ -65,10 +65,11 @@ export function Piano({ chord }: { chord: Chord }) {
   );
 
   return (
-    <div>
+    <div className={fit ? 'relative h-full min-h-28' : undefined}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="block h-auto w-full"
+        preserveAspectRatio="xMidYMid meet"
+        className={fit ? 'absolute inset-0 h-full w-full' : 'block h-auto w-full'}
         role="img"
         aria-label={`${chord.name} on piano`}
         data-testid="piano-board"
@@ -128,6 +129,8 @@ export function Piano({ chord }: { chord: Chord }) {
           </g>
         ))}
       </svg>
+      {fit ? null : (
+      <>
       <div className="mt-3 grid grid-cols-3 gap-1.5">
         {advice.inversions.map((inversion) => (
           <div
@@ -147,6 +150,8 @@ export function Piano({ chord }: { chord: Chord }) {
         ))}
       </div>
       <p className="mt-2 text-[13px] leading-snug text-mist">{advice.tip}</p>
+      </>
+      )}
     </div>
   );
 }

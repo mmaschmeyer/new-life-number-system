@@ -19,13 +19,11 @@ export function InstrumentVisual({
   const capo = instrument === 'guitar' ? capoTip(chord.keyId, chord.degree) : null;
 
   return (
-    <div className={fit ? 'flex h-full min-h-0 flex-col' : undefined}>
-      <div className={fit ? 'relative min-h-0 flex-1' : undefined}>
-        <div className={fit ? 'absolute inset-0 overflow-auto' : undefined}>
+    <div className={fit ? 'flex h-full flex-col' : undefined}>
+      <div className={fit ? 'relative min-h-28 flex-1 overflow-hidden' : undefined}>
         {instrument === 'guitar' ? <GuitarBoard chord={chord} fit={fit} /> : null}
-        {instrument === 'bass' ? <BassBoard chord={chord} /> : null}
-        {instrument === 'keys' ? <Piano chord={chord} /> : null}
-        </div>
+        {instrument === 'bass' ? <BassBoard chord={chord} fit={fit} /> : null}
+        {instrument === 'keys' ? <Piano chord={chord} fit={fit} /> : null}
       </div>
       {capo ? (
         <p className="mt-2 shrink-0 rounded-2xl bg-amber/10 px-3 py-2 text-[12.5px] leading-snug text-ivory">
@@ -56,7 +54,7 @@ export function StageCard({
     <section
       data-testid={testId}
       data-hearing={chord.keyId}
-      className={cx(panel, dense ? 'flex h-full min-h-0 flex-col px-3 py-2.5' : 'p-4', className)}
+      className={cx(panel, dense && 'flex h-full flex-col', 'p-4', className)}
     >
       <div className="flex shrink-0 items-start justify-between gap-3">
         <div className="min-w-0">
@@ -107,7 +105,7 @@ export function StageCard({
       )}
       <div
         key={`${instrument}-${chord.keyId}-${chord.degree}`}
-        className={cx('animate-swap', dense ? 'mt-1.5 min-h-0 flex-1' : 'mt-4')}
+        className={cx('animate-swap', dense ? 'mt-3 flex-1' : 'mt-4')}
       >
         <InstrumentVisual chord={chord} instrument={instrument} fit={dense} />
       </div>

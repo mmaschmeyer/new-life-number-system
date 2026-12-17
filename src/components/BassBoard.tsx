@@ -31,7 +31,7 @@ const INK: Record<BassMarker['role'], string> = {
   '8': '#f3e2c2',
 };
 
-export function BassBoard({ chord }: { chord: Chord }) {
+export function BassBoard({ chord, fit = false }: { chord: Chord; fit?: boolean }) {
   const layout = bassLayout(chord);
   const width = NUT + FRETS * FRET_W + 14;
   const height = TOP + 3 * GAP + 24;
@@ -53,10 +53,12 @@ export function BassBoard({ chord }: { chord: Chord }) {
       : null;
 
   return (
-    <div>
+    <div className={fit ? 'flex h-full min-h-0 flex-col' : undefined}>
+      <div className={fit ? 'relative min-h-28 flex-1 overflow-hidden' : undefined}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="block h-auto w-full"
+        preserveAspectRatio="xMidYMid meet"
+        className={fit ? 'absolute inset-0 h-full w-full' : 'block h-auto w-full'}
         role="img"
         aria-label={`${chord.name} on bass, root fifth and octave`}
         data-testid="bass-board"
@@ -181,7 +183,8 @@ export function BassBoard({ chord }: { chord: Chord }) {
           </text>
         ))}
       </svg>
-      <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-mist">
+      </div>
+      <div className="mt-2 flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-mist">
         <span className="inline-flex items-center gap-1.5">
           <i className="h-2.5 w-2.5 rounded-full bg-amber" /> Root
         </span>
@@ -193,7 +196,7 @@ export function BassBoard({ chord }: { chord: Chord }) {
           {chord.quality === 'dim' ? '♭5' : '5th'}
         </span>
       </div>
-      <p className="mt-2 text-center text-[13px] leading-snug text-mist">{layout.blurb}</p>
+      {fit ? null : <p className="mt-2 text-center text-[13px] leading-snug text-mist">{layout.blurb}</p>}
     </div>
   );
 }
