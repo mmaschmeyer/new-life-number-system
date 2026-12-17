@@ -1,19 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   DEFAULT_BPM,
-  FIRST_BEAT_DELAY_S,
   MASTER_GAIN,
-  advanceClick,
   beatsPerBar,
-  catchUpClock,
-  clickVoice,
   clampBpm,
+  collectDueClicks,
   recordTap,
   startClock,
   tapTempoBpm,
   type ClickState,
   type TimeSignatureId,
 } from '../lib/metronome';
+import {
+  SILENT_WAV_DATA_URI,
+  contextNeedsResume,
+  pcmToContextBuffer,
+  primePlayGesture,
+  scheduleWoodblockClick,
+  woodblocks,
+} from '../lib/playback';
 
 const LOOKAHEAD_MS = 25;
 const SCHEDULE_AHEAD_S = 0.1;
@@ -25,86 +30,17 @@ function createAudioContext(): AudioContext {
   return new Ctor();
 }
 
-function noiseBurst(ctx: AudioContext, seconds: number): AudioBuffer {
-  const length = Math.max(1, Math.ceil(ctx.sampleRate * seconds));
-  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let index = 0; index < length; index += 1) {
-    const remain = 1 - index / length;
-    data[index] = (Math.random() * 2 - 1) * remain * remain * remain;
-  }
-  return buffer;
-}
+const bufferCache = new WeakMap<AudioContext, { accent: AudioBuffer; beat: AudioBuffer }>();
 
-/**
- * Woodblock tap: a triangle pitch-drop plus a short band-passed noise attack.
- * Beat 1 is higher and louder. Other beats are a softer, lower tap.
- * Both are short enough to read as a strike, not a beep.
- */
-function scheduleClick(
-  ctx: AudioContext,
-  output: AudioNode,
-  time: number,
-  accent: boolean,
-  live: AudioScheduledSourceNode[],
-) {
-  const voice = clickVoice(accent);
-  const nodes: AudioNode[] = [];
-  const sources: AudioScheduledSourceNode[] = [];
-
-  const osc = ctx.createOscillator();
-  osc.type = 'triangle';
-  const oscGain = ctx.createGain();
-  osc.connect(oscGain);
-  oscGain.connect(output);
-
-  const noise = ctx.createBufferSource();
-  noise.buffer = noiseBurst(ctx, voice.noiseSeconds);
-  const noiseFilter = ctx.createBiquadFilter();
-  noiseFilter.type = 'bandpass';
-  const noiseGain = ctx.createGain();
-  noise.connect(noiseFilter);
-  noiseFilter.connect(noiseGain);
-  noiseGain.connect(output);
-
-  // Creating nodes syncs the audio clock and can jump currentTime by a render
-  // quantum. Sample after the graph exists so beat 1 stays in the future.
-  const at = Math.max(time, ctx.currentTime + FIRST_BEAT_DELAY_S);
-  osc.frequency.setValueAtTime(voice.startHz, at);
-  osc.frequency.exponentialRampToValueAtTime(voice.endHz, at + voice.toneSeconds);
-  oscGain.gain.setValueAtTime(voice.toneGain, at);
-  oscGain.gain.exponentialRampToValueAtTime(0.001, at + voice.toneSeconds);
-  noiseFilter.frequency.setValueAtTime(voice.noiseHz, at);
-  noiseFilter.Q.setValueAtTime(0.9, at);
-  noiseGain.gain.setValueAtTime(voice.noiseGain, at);
-  noiseGain.gain.exponentialRampToValueAtTime(0.001, at + voice.noiseSeconds);
-  osc.start(at);
-  osc.stop(at + voice.toneSeconds + 0.02);
-  noise.start(at);
-  noise.stop(at + voice.noiseSeconds + 0.02);
-  nodes.push(osc, oscGain, noise, noiseFilter, noiseGain);
-  sources.push(osc, noise);
-
-  live.push(...sources);
-  let pending = sources.length;
-  const release = () => {
-    pending -= 1;
-    if (pending > 0) return;
-    for (const node of nodes) {
-      try {
-        node.disconnect();
-      } catch {
-        /* already disconnected */
-      }
-    }
+function woodblockBuffers(ctx: AudioContext): { accent: AudioBuffer; beat: AudioBuffer } {
+  const cached = bufferCache.get(ctx);
+  if (cached) return cached;
+  const pair = {
+    accent: pcmToContextBuffer(ctx, woodblocks.accent, woodblocks.sampleRate),
+    beat: pcmToContextBuffer(ctx, woodblocks.beat, woodblocks.sampleRate),
   };
-  for (const source of sources) {
-    source.onended = () => {
-      const index = live.indexOf(source);
-      if (index >= 0) live.splice(index, 1);
-      release();
-    };
-  }
+  bufferCache.set(ctx, pair);
+  return pair;
 }
 
 export function useMetronome() {
@@ -126,7 +62,8 @@ export function useMetronome() {
   const visualsRef = useRef<number[]>([]);
   const tapsRef = useRef<number[]>([]);
   const epochRef = useRef(0);
-  const liveRef = useRef<AudioScheduledSourceNode[]>([]);
+  const liveRef = useRef<AudioBufferSourceNode[]>([]);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const clearVisuals = () => {
     for (const id of visualsRef.current) window.clearTimeout(id);
@@ -172,21 +109,35 @@ export function useMetronome() {
     const ctx = ctxRef.current;
     const output = compressorRef.current;
     if (!ctx || !output || !playingRef.current) return;
-    clockRef.current = catchUpClock(
-      { ...clockRef.current, bpm: bpmRef.current, signature: signatureRef.current },
-      ctx.currentTime,
-    );
-    const horizon = ctx.currentTime + SCHEDULE_AHEAD_S;
-    while (clockRef.current.nextTime < horizon && playingRef.current) {
-      const step = advanceClick(clockRef.current);
-      clockRef.current = step.state;
-      scheduleClick(ctx, output, step.time, step.accent, liveRef.current);
-      const delay = Math.max(0, (step.time - ctx.currentTime) * 1000);
+    if (contextNeedsResume(ctx.state)) void ctx.resume();
+    const prepared = woodblockBuffers(ctx);
+    clockRef.current = {
+      ...clockRef.current,
+      bpm: bpmRef.current,
+      signature: signatureRef.current,
+    };
+    const due = collectDueClicks(clockRef.current, ctx.currentTime, ctx.currentTime + SCHEDULE_AHEAD_S);
+    clockRef.current = due.state;
+    for (const click of due.clicks) {
+      if (!playingRef.current) break;
+      const buffer = click.accent ? prepared.accent : prepared.beat;
+      const source = scheduleWoodblockClick(ctx, output, buffer, click.time, ctx.currentTime);
+      liveRef.current.push(source);
+      source.onended = () => {
+        const index = liveRef.current.indexOf(source);
+        if (index >= 0) liveRef.current.splice(index, 1);
+        try {
+          source.disconnect();
+        } catch {
+          /* already disconnected */
+        }
+      };
+      const delay = Math.max(0, (click.time - ctx.currentTime) * 1000);
       const epoch = epochRef.current;
       const id = window.setTimeout(() => {
         visualsRef.current = visualsRef.current.filter((item) => item !== id);
         if (epoch !== epochRef.current || !playingRef.current) return;
-        setBeat(step.beat);
+        setBeat(click.beat);
         setPulse((value) => value + 1);
       }, delay);
       visualsRef.current.push(id);
@@ -209,10 +160,26 @@ export function useMetronome() {
     master.gain.value = 0;
     compressor.connect(master);
     master.connect(ctx.destination);
+    ctx.onstatechange = () => {
+      if (disposedRef.current || !playingRef.current) return;
+      if (contextNeedsResume(ctx.state)) void ctx.resume();
+    };
     ctxRef.current = ctx;
     masterRef.current = master;
     compressorRef.current = compressor;
     return ctx;
+  };
+
+  const unlockElement = () => {
+    if (audioRef.current) return audioRef.current;
+    const audio = document.createElement('audio');
+    audio.preload = 'auto';
+    audio.hidden = true;
+    audio.setAttribute('aria-hidden', 'true');
+    audio.tabIndex = -1;
+    document.body.appendChild(audio);
+    audioRef.current = audio;
+    return audio;
   };
 
   const toggle = () => {
@@ -221,12 +188,17 @@ export function useMetronome() {
       return;
     }
     try {
-      const ctx = ensureGraph();
+      // Same synchronous turn as Play's onClick. Session, HTML audio, resume,
+      // and the silent buffer all run before this function returns.
+      const ctx = primePlayGesture({
+        navigator,
+        audio: unlockElement(),
+        silentSrc: SILENT_WAV_DATA_URI,
+        openContext: () => ensureGraph(),
+      });
       const master = masterRef.current;
       if (!master || disposedRef.current) return;
-      // Play's onClick calls this directly. resume() and beat 1 have to run in
-      // this turn — waiting on the resume promise drops the first tap on iOS.
-      void ctx.resume();
+      if (contextNeedsResume(ctx.state)) void ctx.resume();
       master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setValueAtTime(MASTER_GAIN, ctx.currentTime);
       epochRef.current += 1;
@@ -270,6 +242,12 @@ export function useMetronome() {
       epochRef.current += 1;
       stopScheduler();
       silence();
+      const audio = audioRef.current;
+      audioRef.current = null;
+      if (audio) {
+        audio.pause();
+        audio.remove();
+      }
       const ctx = ctxRef.current;
       ctxRef.current = null;
       masterRef.current = null;

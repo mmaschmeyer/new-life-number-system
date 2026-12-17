@@ -26,7 +26,7 @@ export function InstrumentVisual({
         {instrument === 'keys' ? <Piano chord={chord} fit={fit} /> : null}
       </div>
       {capo ? (
-        <p className="mt-2 shrink-0 rounded-2xl bg-amber/10 px-3 py-2 text-[12.5px] leading-snug text-ivory">
+        <p className="mt-3 shrink-0 rounded-2xl bg-amber/10 px-4 py-3 text-[12.5px] leading-snug text-ivory">
           <span className="font-semibold text-amber">Capo {capo.capo}</span>
           <span className="text-mist"> · {capo.text.replace(/^Capo \d+, /, '')}</span>
         </p>
@@ -54,11 +54,11 @@ export function StageCard({
     <section
       data-testid={testId}
       data-hearing={chord.keyId}
-      className={cx(panel, dense && 'flex h-full flex-col', 'p-4', className)}
+      className={cx(panel, dense && 'flex h-full flex-col', 'p-5', className)}
     >
-      <div className="flex shrink-0 items-start justify-between gap-3">
+      <div className="flex shrink-0 items-start justify-between gap-4">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <NumberGlyph symbol={chord.symbol} quality={chord.quality} className={dense ? 'text-[32px]' : 'text-[42px]'} />
             <span data-testid="stage-chord" className={cx('font-display leading-none', dense ? 'text-[28px]' : 'text-[34px]')}>
               {chord.name}
@@ -70,7 +70,7 @@ export function StageCard({
               </span>
             ) : null}
           </div>
-          <p className={cx('text-mist', dense ? 'mt-0.5 text-[12px]' : 'mt-1 text-[13px]')}>
+          <p className={cx('text-mist', dense ? 'mt-2 text-[12px] leading-snug' : 'mt-2 text-[13px]')}>
             <span data-testid="stage-quality">{chord.qualityLabel}</span>
             <span> · </span>
             <span data-testid="stage-degree">{chord.degreeLabel}</span>
@@ -91,9 +91,9 @@ export function StageCard({
         ) : null}
       </div>
       {dense ? null : (
-        <div className="mt-3 grid shrink-0 grid-cols-3 gap-2">
+        <div className="mt-4 grid shrink-0 grid-cols-3 gap-3">
           {toneSlots(chord).map((slot) => (
-            <div key={slot.label} className="rounded-2xl bg-black/30 px-2 py-2 text-center">
+            <div key={slot.label} className="rounded-2xl bg-black/30 px-2 py-3 text-center">
               <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-dim">
                 {slot.label}
                 {slot.sub ? <span className="font-medium normal-case tracking-normal text-mist"> · {slot.sub}</span> : null}
@@ -105,7 +105,7 @@ export function StageCard({
       )}
       <div
         key={`${instrument}-${chord.keyId}-${chord.degree}`}
-        className={cx('animate-swap min-h-0', dense ? 'mt-2 flex-1' : 'mt-4')}
+        className={cx('animate-swap min-h-0', dense ? 'mt-4 flex-1' : 'mt-4')}
       >
         <InstrumentVisual chord={chord} instrument={instrument} fit={dense} />
       </div>

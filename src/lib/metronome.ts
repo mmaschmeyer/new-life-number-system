@@ -128,6 +128,27 @@ export function catchUpClock(state: ClickState, now: number): ClickState {
   return { ...state, nextTime: now + FIRST_BEAT_DELAY_S };
 }
 
+export type ScheduledClick = {
+  time: number;
+  beat: number;
+  accent: boolean;
+};
+
+/** Clicks the lookahead clock should arm between now and the horizon. Beat 1 is the accent. */
+export function collectDueClicks(state: ClickState, now: number, horizon: number): {
+  state: ClickState;
+  clicks: ScheduledClick[];
+} {
+  let clock = catchUpClock(state, now);
+  const clicks: ScheduledClick[] = [];
+  while (clock.nextTime < horizon && clicks.length < 64) {
+    const step = advanceClick(clock);
+    clock = step.state;
+    clicks.push({ time: step.time, beat: step.beat, accent: step.accent });
+  }
+  return { state: clock, clicks };
+}
+
 export function tapTempoBpm(timestamps: readonly number[]): number | null {
   if (timestamps.length < 2) return null;
   let total = 0;

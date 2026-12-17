@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { cx } from '../lib/cx';
-import { panel } from '../lib/ui';
-import { useDesktop } from '../hooks/useDesktop';
+import { pagePad, panel } from '../lib/ui';
 import { useStore } from '../state/store';
 import {
   KEYS,
@@ -17,7 +16,6 @@ import { NumberGlyph } from '../components/NumberGlyph';
 import { StageCard } from '../components/InstrumentStage';
 
 export function PracticeTab() {
-  const desktop = useDesktop();
   const store = useStore();
   const {
     instrument,
@@ -40,29 +38,32 @@ export function PracticeTab() {
   return (
     <div
       data-testid="practice-scroll"
-      className="flex h-full min-h-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:grid md:grid-cols-[minmax(0,440px)_minmax(0,1fr)] md:items-start md:gap-6 md:px-8 md:py-8"
+      className={cx(
+        pagePad,
+        'flex h-full min-h-0 flex-1 flex-col gap-5 overflow-x-hidden overflow-y-auto md:grid md:grid-cols-[minmax(0,440px)_minmax(0,1fr)] md:items-start md:gap-6',
+      )}
     >
-      <div className="contents md:flex md:flex-col md:gap-5">
+      <div className="contents md:flex md:min-w-0 md:flex-col md:gap-6">
       <KeyTransposeBar className="order-1 md:order-none" />
 
-      <Metronome className="order-3 md:order-none" />
+      <Metronome className="order-2 md:order-none" />
 
       <section
         data-testid="numbers-dock"
-        className={cx(panel, 'order-4 shrink-0 p-4 md:order-none')}
+        className={cx(panel, 'order-4 shrink-0 p-5 md:order-none')}
       >
           {progression ? (
-            <div className="mb-2 flex items-center gap-1.5">
+            <div className="mb-4 flex items-center gap-3">
               <button
                 type="button"
                 data-testid="prog-prev"
                 aria-label="Previous chord in the progression"
                 onClick={() => advanceProgression(-1)}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 text-lg"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 text-lg"
               >
                 ‹
               </button>
-              <div className="flex min-w-0 flex-1 gap-1">
+              <div className="flex min-w-0 flex-1 gap-2">
                 {progression.degrees.map((step, index) => (
                   <button
                     key={`${progression.id}-${index}`}
@@ -70,7 +71,7 @@ export function PracticeTab() {
                     data-testid={`prog-step-${index}`}
                     onClick={() => setDegree(step)}
                     className={cx(
-                      'min-h-9 flex-1 rounded-xl font-display text-sm',
+                      'min-h-11 flex-1 rounded-xl font-display text-sm',
                       progressionIndex === index ? 'bg-amber text-[#24180a]' : 'bg-black/30 text-mist',
                     )}
                   >
@@ -83,7 +84,7 @@ export function PracticeTab() {
                 data-testid="prog-next"
                 aria-label="Next chord in the progression"
                 onClick={() => advanceProgression(1)}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 text-lg"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 text-lg"
               >
                 ›
               </button>
@@ -92,13 +93,13 @@ export function PracticeTab() {
                 data-testid="prog-clear"
                 aria-label="Clear progression"
                 onClick={clearProgression}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-mist"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-mist"
               >
                 ×
               </button>
             </div>
           ) : null}
-          <div className="mb-2 flex items-center justify-between">
+          <div className="mb-4 flex items-center justify-between gap-3">
             <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-dim">Numbers</span>
             <button
               type="button"
@@ -114,12 +115,12 @@ export function PracticeTab() {
               </span>
             </button>
           </div>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-4 gap-3">
             {soundingChords.slice(0, 4).map((chord) => (
               <PadButton key={chord.degree} chord={chord} active={degree === chord.degree} hideNames={hideNames} onPick={setDegree} />
             ))}
           </div>
-          <div className="mt-2 grid grid-cols-3 gap-2">
+          <div className="mt-3 grid grid-cols-3 gap-3">
             {soundingChords.slice(4).map((chord) => (
               <PadButton key={chord.degree} chord={chord} active={degree === chord.degree} hideNames={hideNames} onPick={setDegree} />
             ))}
@@ -127,14 +128,12 @@ export function PracticeTab() {
         </section>
       </div>
 
-      <div className="order-2 flex min-h-[11.5rem] min-w-0 flex-1 flex-col md:order-none md:min-h-[18rem]">
+      <div className="order-3 min-w-0 md:order-none">
         <StageCard
           chord={soundingChords[degree]}
           instrument={instrument}
           badge={badge}
           testId="stage"
-          dense={!desktop}
-          className="min-h-[11.5rem] flex-1 md:h-auto md:min-h-0 md:flex-none"
         />
       </div>
     </div>
@@ -147,8 +146,8 @@ function KeyTransposeBar({ className }: { className?: string }) {
   const target = transposeKey(keyId, offset);
 
   return (
-    <section data-testid="key-bar" className={cx(panel, 'shrink-0 p-3', className)}>
-      <div className="flex items-center gap-2">
+    <section data-testid="key-bar" className={cx(panel, 'shrink-0 p-5', className)}>
+      <div className="flex items-center gap-3">
         <button
           type="button"
           data-testid="step-down"
@@ -164,9 +163,9 @@ function KeyTransposeBar({ className }: { className?: string }) {
           aria-expanded={open}
           aria-controls="key-picker"
           onClick={() => setOpen((value) => !value)}
-          className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-2xl px-2 text-center"
+          className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl px-2 text-center"
         >
-          <span data-testid="transpose-readout" className="font-display text-[18px] leading-tight tracking-tight">
+          <span data-testid="transpose-readout" className="min-w-0 whitespace-normal font-display text-[18px] leading-tight tracking-tight">
             {transposeReadout(keyId, offset)}
           </span>
           <span aria-hidden="true" className="shrink-0 text-[11px] text-dim">
@@ -185,17 +184,17 @@ function KeyTransposeBar({ className }: { className?: string }) {
       </div>
       {open ? (
         <div id="key-picker">
-          <p className="mt-2 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-dim">
+          <p className="mt-4 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-dim">
             Hearing {soundingKey}
           </p>
-          <div className="mt-2 grid grid-cols-2 gap-1 rounded-full bg-black/30 p-1" role="group" aria-label="Hearing">
+          <div className="mt-3 grid grid-cols-2 gap-2 rounded-full bg-black/30 p-1.5" role="group" aria-label="Hearing">
             <button
               type="button"
               data-testid="hearing-base"
               aria-pressed={!compare}
               onClick={() => setCompare(false)}
               className={cx(
-                'min-h-9 rounded-full text-sm font-medium',
+                'min-h-11 rounded-full px-2 text-sm font-medium',
                 !compare ? 'bg-amber text-[#24180a]' : 'text-mist',
               )}
             >
@@ -208,14 +207,14 @@ function KeyTransposeBar({ className }: { className?: string }) {
               disabled={offset === 0}
               onClick={() => setCompare(true)}
               className={cx(
-                'min-h-9 rounded-full text-sm font-medium disabled:opacity-40',
+                'min-h-11 rounded-full px-2 text-sm font-medium disabled:opacity-40',
                 compare ? 'bg-amber text-[#24180a]' : 'text-mist',
               )}
             >
               Transposed · {target}
             </button>
           </div>
-          <div className="mt-2.5 grid grid-cols-6 gap-1">
+          <div className="mt-4 grid grid-cols-6 gap-2">
             {KEYS.map((key) => {
               const hearing = key === soundingKey;
               const marked = key === target && offset !== 0 && !hearing;
@@ -226,7 +225,7 @@ function KeyTransposeBar({ className }: { className?: string }) {
                   data-testid={`target-${key}`}
                   onClick={() => selectTarget(key)}
                   className={cx(
-                    'h-8 rounded-full font-display text-[13px]',
+                    'h-10 rounded-full font-display text-[13px]',
                     hearing ? 'bg-amber text-[#24180a]' : marked ? 'border border-amber text-amber' : 'bg-black/25 text-mist',
                   )}
                 >
@@ -239,7 +238,7 @@ function KeyTransposeBar({ className }: { className?: string }) {
             <button
               type="button"
               onClick={resetTranspose}
-              className="mt-2 text-xs font-medium text-mist underline-offset-2 hover:underline"
+              className="mt-4 text-xs font-medium text-mist underline-offset-2 hover:underline"
             >
               Reset to {keyId}
             </button>
@@ -269,7 +268,7 @@ function PadButton({
       aria-label={hideNames ? chord.symbol : `${chord.symbol}, ${chord.name}`}
       onClick={() => onPick(chord.degree)}
       className={cx(
-        'flex min-h-[56px] flex-col items-center justify-center rounded-2xl border transition active:scale-[0.98]',
+        'flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-2xl border px-1 transition active:scale-[0.98]',
         active
           ? 'border-amber bg-amber text-[#24180a] shadow-[0_8px_20px_rgba(226,162,58,0.24)]'
           : 'border-white/10 bg-panel text-ivory',

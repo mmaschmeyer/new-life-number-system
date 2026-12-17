@@ -1,5 +1,5 @@
 import { cx } from '../lib/cx';
-import { panel } from '../lib/ui';
+import { pagePad, panel } from '../lib/ui';
 import { useDesktop } from '../hooks/useDesktop';
 import { useStore } from '../state/store';
 import { getKeyChords, spell } from '../theory/music';
@@ -13,8 +13,8 @@ export function LearnTab() {
   const selected = chords[degree];
 
   return (
-    <div className="flex flex-col gap-4 px-5 pb-[max(2.25rem,env(safe-area-inset-bottom))] pt-5 md:grid md:grid-cols-[minmax(0,400px)_minmax(0,1fr)] md:items-start md:gap-6 md:px-8 md:py-8">
-      <div className="flex flex-col gap-4">
+    <div className={cx('flex flex-col gap-5 md:grid md:grid-cols-[minmax(0,400px)_minmax(0,1fr)] md:items-start md:gap-6', pagePad)}>
+      <div className="flex flex-col gap-5">
         {chords.map((chord, index) => {
           const active = degree === index;
           return (
@@ -33,7 +33,7 @@ export function LearnTab() {
                     event.currentTarget.closest('[data-learn-row]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }
                 }}
-                className="flex w-full items-center gap-3 px-4 py-4 text-left"
+                className="flex w-full items-center gap-4 p-5 text-left"
               >
                 <span
                   className={cx(
@@ -44,7 +44,7 @@ export function LearnTab() {
                   <NumberGlyph symbol={chord.symbol} quality={chord.quality} active={active} className="text-[22px]" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-baseline gap-2">
+                  <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     <span data-testid={`learn-chord-${index}`} className="font-display text-[26px] leading-none">
                       {chord.name}
                     </span>
@@ -61,7 +61,7 @@ export function LearnTab() {
                 </span>
               </button>
               {active && !desktop ? (
-                <div className="border-t border-white/10 px-4 py-4">
+                <div className="border-t border-white/10 p-5">
                   <InstrumentVisual chord={chord} instrument={instrument} />
                 </div>
               ) : null}

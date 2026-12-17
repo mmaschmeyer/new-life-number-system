@@ -15,7 +15,7 @@ export default function App() {
   }, [tab]);
 
   return (
-    <div className="flex h-dvh w-full flex-col overflow-hidden text-ivory">
+    <div className="flex h-dvh w-full flex-col overflow-hidden pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] text-ivory">
       <Header />
       <main
         ref={mainRef}
