@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
+  --color-ink: #0c0b0a;
+  --color-panel: #171512;
+  --color-amber: #e2a23a;
+  --color-foam: #8fd0c8;
+  --color-sand: #e7d3a1;
+  --color-rose: #e4b2a8;
+  --color-ivory: #f6f3ec;
+  --color-mist: #b7b1a6;
+  --color-dim: #8a847c;
+}
+
+:root {
+  --tab-h: calc(58px + env(safe-area-inset-bottom, 0px));
+  color-scheme: dark;
+}
+
+html {
+  background: #0c0b0a;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  color: var(--color-ivory);
+  background:
+    radial-gradient(920px 440px at 50% -140px, rgba(226, 162, 58, 0.16), transparent 62%),
+    radial-gradient(680px 360px at 110% -20px, rgba(143, 208, 200, 0.06), transparent 56%),
+    #0c0b0a;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+button {
+  touch-action: manipulation;
+  font: inherit;
+}
+
+::selection {
+  background: rgba(226, 162, 58, 0.35);
+  color: white;
+}
+
+.font-display {
+  font-optical-sizing: auto;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes swap {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-rise {
+  animation: rise 280ms ease;
+}
+
+.animate-swap {
+  animation: swap 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-swap {
+    animation: none;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}

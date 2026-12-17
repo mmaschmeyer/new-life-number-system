@@ -1,0 +1,8 @@
+{
+  "name": "New Life Number System",
+  "short_name": "Numbers",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c0b0a",
+  "theme_color": "#0c0b0a"
+}
