@@ -3,6 +3,7 @@ import {
   DEFAULT_BPM,
   advanceClick,
   beatsPerBar,
+  clickVoice,
   clampBpm,
   recordTap,
   tapTempoBpm,
@@ -20,34 +21,72 @@ function createAudioContext(): AudioContext {
   return new Ctor();
 }
 
+const impulseCache = new WeakMap<AudioContext, AudioBuffer>();
+
+function noiseBurst(ctx: AudioContext, seconds: number): AudioBuffer {
+  const length = Math.max(1, Math.ceil(ctx.sampleRate * seconds));
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let index = 0; index < length; index += 1) {
+    const remain = 1 - index / length;
+    data[index] = (Math.random() * 2 - 1) * remain * remain * remain;
+  }
+  return buffer;
+}
+
+function clickImpulse(ctx: AudioContext): AudioBuffer {
+  const cached = impulseCache.get(ctx);
+  if (cached) return cached;
+  const buffer = ctx.createBuffer(1, 2, ctx.sampleRate);
+  buffer.getChannelData(0)[0] = 1;
+  impulseCache.set(ctx, buffer);
+  return buffer;
+}
+
+/**
+ * Studio click: a filtered noise tick (about 10–18ms) plus a tight impulse
+ * through a short bandpass (about 20–35ms exponential decay). No oscillator,
+ * so the click stays dry and does not ring as a pitched beep.
+ */
 function scheduleClick(ctx: AudioContext, output: AudioNode, time: number, accent: boolean) {
-  const osc = ctx.createOscillator();
-  const click = ctx.createOscillator();
-  const gain = ctx.createGain();
+  const voice = clickVoice(accent);
+
+  const noise = ctx.createBufferSource();
+  noise.buffer = noiseBurst(ctx, voice.noiseSeconds);
+  const noiseFilter = ctx.createBiquadFilter();
+  noiseFilter.type = 'bandpass';
+  noiseFilter.frequency.setValueAtTime(voice.noiseHz, time);
+  noiseFilter.Q.setValueAtTime(voice.noiseQ, time);
+  const noiseGain = ctx.createGain();
+  noiseGain.gain.setValueAtTime(voice.noiseGain, time);
+  noiseGain.gain.exponentialRampToValueAtTime(0.001, time + voice.noiseSeconds);
+  noise.connect(noiseFilter);
+  noiseFilter.connect(noiseGain);
+  noiseGain.connect(output);
+  noise.start(time);
+  noise.stop(time + voice.noiseSeconds + 0.02);
+
+  const impulse = ctx.createBufferSource();
+  impulse.buffer = clickImpulse(ctx);
+  const clickFilter = ctx.createBiquadFilter();
+  clickFilter.type = 'bandpass';
+  clickFilter.frequency.setValueAtTime(voice.clickHz, time);
+  clickFilter.Q.setValueAtTime(voice.clickQ, time);
   const clickGain = ctx.createGain();
-  osc.type = 'sine';
-  click.type = 'triangle';
-  const freq = accent ? 1680 : 980;
-  osc.frequency.setValueAtTime(freq, time);
-  osc.frequency.exponentialRampToValueAtTime(freq * 0.45, time + 0.03);
-  click.frequency.setValueAtTime(accent ? 2400 : 1700, time);
-  const peak = accent ? 0.62 : 0.26;
-  gain.gain.setValueAtTime(peak, time);
-  gain.gain.exponentialRampToValueAtTime(0.001, time + (accent ? 0.055 : 0.03));
-  clickGain.gain.setValueAtTime(accent ? 0.14 : 0.05, time);
-  clickGain.gain.exponentialRampToValueAtTime(0.001, time + 0.008);
-  osc.connect(gain);
-  click.connect(clickGain);
-  gain.connect(output);
+  clickGain.gain.setValueAtTime(voice.clickGain, time);
+  clickGain.gain.exponentialRampToValueAtTime(0.001, time + voice.clickSeconds);
+  impulse.connect(clickFilter);
+  clickFilter.connect(clickGain);
   clickGain.connect(output);
-  osc.start(time);
-  click.start(time);
-  osc.stop(time + 0.07);
-  click.stop(time + 0.02);
-  osc.onended = () => {
-    osc.disconnect();
-    click.disconnect();
-    gain.disconnect();
+  impulse.start(time);
+  impulse.stop(time + voice.clickSeconds + 0.02);
+
+  impulse.onended = () => {
+    noise.disconnect();
+    noiseFilter.disconnect();
+    noiseGain.disconnect();
+    impulse.disconnect();
+    clickFilter.disconnect();
     clickGain.disconnect();
   };
 }

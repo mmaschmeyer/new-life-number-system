@@ -65,6 +65,47 @@ export function recordTap(previous: readonly number[], now: number, resetAfterMs
   return [...previous, now].slice(-5);
 }
 
+/**
+ * Dry click voice. A short noise transient plus a fast-decaying impulse.
+ * Beat 1 is a brighter, louder accent. Other beats are a softer, lower tap.
+ * Nothing here is a sustained pitch, so the click does not fight the song key.
+ */
+export type ClickVoice = {
+  noiseSeconds: number;
+  noiseHz: number;
+  noiseQ: number;
+  noiseGain: number;
+  clickSeconds: number;
+  clickHz: number;
+  clickQ: number;
+  clickGain: number;
+};
+
+export function clickVoice(accent: boolean): ClickVoice {
+  if (accent) {
+    return {
+      noiseSeconds: 0.016,
+      noiseHz: 4800,
+      noiseQ: 0.7,
+      noiseGain: 0.36,
+      clickSeconds: 0.032,
+      clickHz: 2650,
+      clickQ: 3.2,
+      clickGain: 0.78,
+    };
+  }
+  return {
+    noiseSeconds: 0.012,
+    noiseHz: 1900,
+    noiseQ: 0.85,
+    noiseGain: 0.2,
+    clickSeconds: 0.024,
+    clickHz: 980,
+    clickQ: 2.2,
+    clickGain: 0.42,
+  };
+}
+
 export function tapTempoBpm(timestamps: readonly number[]): number | null {
   if (timestamps.length < 2) return null;
   let total = 0;

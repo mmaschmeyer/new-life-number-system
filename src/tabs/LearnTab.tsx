@@ -13,8 +13,8 @@ export function LearnTab() {
   const selected = chords[degree];
 
   return (
-    <div className="px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-3 md:grid md:grid-cols-[minmax(0,380px)_minmax(0,1fr)] md:items-start md:gap-5 md:px-5">
-      <div className="space-y-2">
+    <div className="flex flex-col gap-4 px-5 pb-[max(2.25rem,env(safe-area-inset-bottom))] pt-5 md:grid md:grid-cols-[minmax(0,400px)_minmax(0,1fr)] md:items-start md:gap-6 md:px-8 md:py-8">
+      <div className="flex flex-col gap-4">
         {chords.map((chord, index) => {
           const active = degree === index;
           return (
@@ -33,7 +33,7 @@ export function LearnTab() {
                     event.currentTarget.closest('[data-learn-row]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }
                 }}
-                className="flex w-full items-center gap-3 px-3 py-3 text-left"
+                className="flex w-full items-center gap-3 px-4 py-4 text-left"
               >
                 <span
                   className={cx(
@@ -61,7 +61,7 @@ export function LearnTab() {
                 </span>
               </button>
               {active && !desktop ? (
-                <div className="border-t border-white/10 px-3 py-3">
+                <div className="border-t border-white/10 px-4 py-4">
                   <InstrumentVisual chord={chord} instrument={instrument} />
                 </div>
               ) : null}

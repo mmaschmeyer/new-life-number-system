@@ -17,7 +17,7 @@ export function KeyGrid({
     <div
       className={cx(
         'grid',
-        compact ? 'grid-cols-6 gap-1 p-2' : 'grid-cols-4 gap-1.5',
+        compact ? 'grid-cols-6 gap-1.5 p-4' : 'grid-cols-4 gap-1.5',
         !compact && !dense && 'p-1.5',
       )}
       role="radiogroup"

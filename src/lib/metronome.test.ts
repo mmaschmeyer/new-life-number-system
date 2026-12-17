@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { INSTRUMENTS, resolveInstrument } from '../types';
-import { advanceClick, clampBpm, recordTap, secondsPerClick, tapTempoBpm, type ClickState } from './metronome';
+import {
+  advanceClick,
+  clickVoice,
+  clampBpm,
+  recordTap,
+  secondsPerClick,
+  tapTempoBpm,
+  type ClickState,
+} from './metronome';
 
 describe('stored instrument', () => {
   it('offers guitar, bass, and keys', () => {
@@ -54,6 +62,24 @@ describe('metronome timing', () => {
     }
     expect(beats).toEqual([0, 1, 2, 3, 4, 5, 0]);
     expect(state.nextTime).toBeCloseTo(7 / 3);
+  });
+
+  it('uses a short dry click, with a brighter louder accent on beat 1', () => {
+    const accent = clickVoice(true);
+    const tap = clickVoice(false);
+    for (const voice of [accent, tap]) {
+      expect(voice.noiseSeconds).toBeGreaterThanOrEqual(0.01);
+      expect(voice.noiseSeconds).toBeLessThanOrEqual(0.018);
+      expect(voice.clickSeconds).toBeGreaterThanOrEqual(0.02);
+      expect(voice.clickSeconds).toBeLessThanOrEqual(0.035);
+      expect(voice.noiseGain).toBeGreaterThan(0);
+      expect(voice.clickGain).toBeGreaterThan(0);
+    }
+    expect(accent.noiseHz).toBeGreaterThan(tap.noiseHz);
+    expect(accent.clickHz).toBeGreaterThan(tap.clickHz);
+    expect(accent.noiseGain).toBeGreaterThan(tap.noiseGain);
+    expect(accent.clickGain).toBeGreaterThan(tap.clickGain);
+    expect(accent.clickSeconds).toBeGreaterThan(tap.clickSeconds);
   });
 
   it('turns taps into a clamped tempo and ignores bounce', () => {

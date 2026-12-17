@@ -37,7 +37,7 @@ export function Metronome({ className }: { className?: string }) {
       data-testid="metronome"
       data-playing={metro.playing ? 'true' : 'false'}
       aria-label="Metronome"
-      className={cx(panel, 'mx-4 mt-2 shrink-0 px-3 py-2.5 md:mx-0', className)}
+      className={cx(panel, 'shrink-0 p-4', className)}
     >
       <div className="flex items-center gap-2">
         <div className="w-16 shrink-0">
